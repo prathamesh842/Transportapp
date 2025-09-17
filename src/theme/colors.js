@@ -1,0 +1,17 @@
+export default {
+    primary: '#3498db',
+    secondary: '#2ecc71',
+    danger: '#e74c3c',
+    light: '#ecf0f1',
+    dark: '#2c3e50',
+    white: '#ffffff',
+    black: '#000000',
+    gray: '#95a5a6',
+    background: '#f8f9fa',
+    text: '#2c3e50',
+    placeholder: '#95a5a6',
+    border: '#bdc3c7',
+    success: '#2ecc71',
+    warning: '#f39c12',
+    info: '#3498db',
+  };
