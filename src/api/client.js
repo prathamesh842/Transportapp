@@ -1,56 +1,39 @@
 import axios from 'axios';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { API_BASE_URL } from '../utils/constants';
+import Constants from 'expo-constants';
 
+// Import environment configuration
+import getEnvVars from '../../../config';
+
+// Get environment variables
+const { API_URL } = getEnvVars();
+
+// Create axios instance with base URL
 const client = axios.create({
-  baseURL: API_BASE_URL,
+  baseURL: API_URL,
   timeout: 10000,
   headers: {
     'Content-Type': 'application/json',
   },
 });
 
-// Add a request interceptor
+// Request interceptor
 client.interceptors.request.use(
-  async config => {
-    const token = await AsyncStorage.getItem('token');
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
+  (config) => {
+    // You can add auth token here if needed
     return config;
   },
-  error => {
+  (error) => {
     return Promise.reject(error);
   }
 );
 
-// Add a response interceptor
+// Response interceptor
 client.interceptors.response.use(
-  response => response,
-  async error => {
-    const originalRequest = error.config;
-    
-    if (error.response?.status === 401 && !originalRequest._retry) {
-      originalRequest._retry = true;
-      
-      try {
-        const refreshToken = await AsyncStorage.getItem('refreshToken');
-        const response = await axios.post(`${API_BASE_URL}token/refresh/`, {
-          refresh: refreshToken,
-        });
-        
-        const { access } = response.data;
-        await AsyncStorage.setItem('token', access);
-        
-        originalRequest.headers.Authorization = `Bearer ${access}`;
-        return client(originalRequest);
-      } catch (error) {
-        await AsyncStorage.removeItem('token');
-        await AsyncStorage.removeItem('refreshToken');
-        return Promise.reject(error);
-      }
+  (response) => response,
+  (error) => {
+    if (error.response?.status === 401) {
+      // Handle unauthorized access
     }
-    
     return Promise.reject(error);
   }
 );
